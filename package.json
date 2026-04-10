@@ -1,5 +1,5 @@
 {
-  "name": "projext5",
+  "name": "rooter",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
@@ -9,14 +9,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Shikhar3x/Rooter-Notes.git"
+    "url": "git+https://github.com/ShikharCodex/Rooter.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/Shikhar3x/Rooter-Notes/issues"
+    "url": "https://github.com/ShikharCodex/Rooter/issues"
   },
-  "homepage": "https://github.com/Shikhar3x/Rooter-Notes#readme"
+  "homepage": "https://github.com/ShikharCodex/Rooter#readme"
 }
