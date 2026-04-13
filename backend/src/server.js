@@ -13,7 +13,7 @@ const PORT = process.env.PORT || 3000;
 const __dirname = path.resolve();
 
 // ==========================
-// ✅ 1. CORS (FIRST ALWAYS)
+// ✅ 1. CORS (FIRST)
 // ==========================
 app.use(
   cors({
@@ -24,21 +24,21 @@ app.use(
 );
 
 // ==========================
-// ✅ 2. JSON PARSER
+// ✅ 2. BODY PARSER
 // ==========================
 app.use(express.json());
 
 // ==========================
-// ✅ 3. TEST ROUTE
+// ✅ 3. OPTIONAL RATE LIMITER
+// ==========================
+// app.use(rateLimiter);
+
+// ==========================
+// ✅ 4. TEST ROUTE
 // ==========================
 app.get("/test", (req, res) => {
   res.send("Server working ✅");
 });
-
-// ==========================
-// ✅ 4. RATE LIMITER (optional)
-// ==========================
-// app.use(rateLimiter);
 
 // ==========================
 // ✅ 5. API ROUTES
@@ -46,18 +46,18 @@ app.get("/test", (req, res) => {
 app.use("/api/notes", notesRoutes);
 
 // ==========================
-// ✅ 6. PRODUCTION STATIC
+// ✅ 6. SERVE FRONTEND (CRITICAL FIX)
 // ==========================
-if (process.env.NODE_ENV === "production") {
-  const frontendPath = path.join(__dirname, "../frontend/dist");
 
-  app.use(express.static(frontendPath));
+const frontendPath = path.join(__dirname, "../frontend/dist");
 
-  // 🔥 FIXED HERE (no "*")
-  app.use((req, res) => {
-    res.sendFile(path.join(frontendPath, "index.html"));
-  });
-}
+// Serve static files (CSS, JS, assets)
+app.use(express.static(frontendPath));
+
+// Catch-all route → send React app
+app.use((req, res) => {
+  res.sendFile(path.join(frontendPath, "index.html"));
+});
 
 // ==========================
 // ✅ 7. ERROR HANDLER (LAST)
@@ -66,6 +66,7 @@ app.use((err, req, res, next) => {
   console.error("🔥 Server Error:", err.message);
 
   res.status(500).json({
+    success: false,
     message: "Internal Server Error",
   });
 });
