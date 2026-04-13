@@ -15,7 +15,6 @@ const __dirname = path.resolve();
 // ==========================
 // ✅ 1. CORS (FIRST ALWAYS)
 // ==========================
-
 app.use(
   cors({
     origin: ["http://localhost:5173", "http://localhost:5174"],
@@ -27,34 +26,42 @@ app.use(
 // ==========================
 // ✅ 2. JSON PARSER
 // ==========================
-
 app.use(express.json());
 
 // ==========================
-// ✅ 3. TEST ROUTE (VERY IMPORTANT)
+// ✅ 3. TEST ROUTE
 // ==========================
-
 app.get("/test", (req, res) => {
   res.send("Server working ✅");
 });
 
 // ==========================
-// ✅ 4. RATE LIMITER (TEMP DISABLE)
+// ✅ 4. RATE LIMITER (optional)
 // ==========================
-
-// ❗ Comment this for now to debug
 // app.use(rateLimiter);
 
 // ==========================
-// ✅ 5. ROUTES
+// ✅ 5. API ROUTES
 // ==========================
-
 app.use("/api/notes", notesRoutes);
 
 // ==========================
-// ✅ 6. ERROR HANDLER (IMPORTANT)
+// ✅ 6. PRODUCTION STATIC
 // ==========================
+if (process.env.NODE_ENV === "production") {
+  const frontendPath = path.join(__dirname, "../frontend/dist");
 
+  app.use(express.static(frontendPath));
+
+  // 🔥 FIXED HERE (no "*")
+  app.use((req, res) => {
+    res.sendFile(path.join(frontendPath, "index.html"));
+  });
+}
+
+// ==========================
+// ✅ 7. ERROR HANDLER (LAST)
+// ==========================
 app.use((err, req, res, next) => {
   console.error("🔥 Server Error:", err.message);
 
@@ -64,21 +71,8 @@ app.use((err, req, res, next) => {
 });
 
 // ==========================
-// ✅ 7. PRODUCTION STATIC
-// ==========================
-
-if (process.env.NODE_ENV === "production") {
-  app.use(express.static(path.join(__dirname, "../frontend/dist")));
-
-  app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname, "../frontend", "dist", "index.html"));
-  });
-}
-
-// ==========================
 // ✅ 8. START SERVER
 // ==========================
-
 connectDB()
   .then(() => {
     app.listen(PORT, () => {
